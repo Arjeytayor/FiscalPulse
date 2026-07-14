@@ -16,7 +16,8 @@
 ### 1. Install Dependencies
 ```bash
 cd FiscalPulse
-pip install -r requirements.txt
+pip install -r requirements.txt        # runtime only
+pip install -r requirements-dev.txt    # runtime + pytest, for running tests
 ```
 
 ### 2. Set Up API Keys
@@ -76,14 +77,20 @@ FiscalPulse/
 │   └── dashboard/
 │       ├── app.py              # Streamlit dashboard (8 tabs)
 │       └── components.py       # Plotly chart helpers
-├── tests/                      # Test files
-│   └── archive/                # Legacy test scripts
+├── tests/                      # pytest suite (technical/fundamentals/SEC parser)
+│   └── archive/                # Legacy manual scripts (not run by CI)
 ├── data/                       # Cached data (auto-created)
 │   └── raw/sec_filings/
 ├── outputs/                    # Generated reports (auto-created)
 │   └── daily_reports/
 ├── notebooks/                  # Jupyter notebooks (optional)
-├── requirements.txt            # Python dependencies
+├── .github/
+│   └── workflows/
+│       └── ci.yml              # GitHub Actions CI (compile check + pytest)
+├── requirements.txt            # Runtime dependencies
+├── requirements-dev.txt        # Runtime + pytest
+├── .env.example                # Env var template (copy to .env)
+├── LICENSE
 └── .env                        # API keys (user-managed, gitignored)
 ```
 
@@ -128,6 +135,14 @@ Running `python run.py report` produces a JSON with:
 ## 🧪 Testing
 
 ```bash
+pip install -r requirements-dev.txt
+pytest -q
+```
+
+Covers `src/analysis/technical.py`, `src/analysis/fundamentals.py`, and `src/analysis/sec_parser.py` — pure logic, no network calls or API keys required. CI runs this suite plus a compile check on every push and PR.
+
+For manual end-to-end checks against live data sources (requires API keys in `.env`):
+```bash
 python run.py test          # Import health check
 python run.py crypto          # Quick crypto test
 python run.py bonds           # Quick bonds test
@@ -149,4 +164,4 @@ python run.py report          # Full pipeline (5-10 min)
 
 ## 📄 License
 
-MIT License — Free for personal and commercial use.
+MIT — see [LICENSE](LICENSE).
